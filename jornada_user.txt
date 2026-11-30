@@ -1,0 +1,5 @@
+Cadastro produtor:
+-onboarding
+-Cadastro - > login, senha e tipo de user (arquivo usuario) - > Função Cadastro do produtor - > login()
+-Login - > Pede senha e login (gmail ou cpf) - > verifica se existe usuário e verifica a senha(arquivo usuario) - > Retorna o menu de acordo com suas permissões (arquivo menu)
+
