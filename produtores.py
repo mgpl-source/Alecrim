@@ -1,150 +1,94 @@
-import mysql.connector
+import json
+import os
 
-ARQUIVO_TXT = "produtores.txt"
+ARQUIVO_JSON = "dados/produtores.json"
+ARQUIVO_TXT = "dados/produtores.txt"
+CAMPOS = ("nome", "cpf", "cidade")  # tupla
 
-CAMPOS = ("nome", "cpf", "cidade")
-
-
-def conectar():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="",
-        database="fazenda"
-    )
-
-
-def criar_tabela():
+def carregar():
     try:
-        con = mysql.connector.connect(host="localhost", user="root", password="sua_senha")
-        cursor = con.cursor()
-        cursor.execute("CREATE DATABASE IF NOT EXISTS fazenda")
-        cursor.execute("USE fazenda")
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS produtores (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                nome VARCHAR(100) NOT NULL,
-                cpf VARCHAR(14) NOT NULL,
-                cidade VARCHAR(50) NOT NULL
-            )
-        """)
-        con.commit()
-        con.close()
-    except mysql.connector.Error as erro:
-        print("Erro ao preparar o banco:", erro)
+        with open(ARQUIVO_JSON, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
 
+def salvar(produtores):
+    try:
+        os.makedirs("dados", exist_ok=True)
+        with open(ARQUIVO_JSON, "w", encoding="utf-8") as f:
+            json.dump(produtores, f, ensure_ascii=False, indent=4)
+        with open(ARQUIVO_TXT, "w", encoding="utf-8") as f:
+            for i, p in enumerate(produtores, start=1):
+                f.write(f"{i} - {p['nome']} | {p['cpf']} | {p['cidade']}\n")
+    except OSError:
+        print("Erro ao salvar os arquivos.")
 
-def buscar_todos():
-    con = conectar()
-    cursor = con.cursor(dictionary=True)
-    cursor.execute("SELECT id, nome, cpf, cidade FROM produtores")
-    produtores = cursor.fetchall()
-    con.close()
-    return produtores
-
-
-def salvar_txt(produtores):
-    with open(ARQUIVO_TXT, "w", encoding="utf-8") as arquivo:
-        for p in produtores:
-            arquivo.write(f"{p['id']};{p['nome']};{p['cpf']};{p['cidade']}\n")
 
 def cadastrar_produtor():
-    print("\n[PRODUTORES] Cadastro")
-    try:
-        dados = {}
-        for campo in CAMPOS:  # repetição sobre a tupla
-            valor = input(f"{campo.capitalize()}: ").strip()
-            if valor == "":
-                print("O campo não pode ficar vazio.")
-                return
-            dados[campo] = valor
-
-        con = conectar()
-        cursor = con.cursor()
-        cursor.execute(
-            "INSERT INTO produtores (nome, cpf, cidade) VALUES (%s, %s, %s)",
-            (dados["nome"], dados["cpf"], dados["cidade"])
-        )
-        con.commit()
-        con.close()
-
-        salvar_txt(buscar_todos())
-        print("Produtor cadastrado com sucesso!")
-    except mysql.connector.Error as erro:
-        print("Erro no banco de dados:", erro)
-
-
-def listar_produtores():
-    print("\n[PRODUTORES] Listagem")
-    try:
-        produtores = buscar_todos()
-        if len(produtores) == 0:
-            print("Nenhum produtor cadastrado.")
+    produtores = carregar()
+    produtor = {}  # dicionário
+    for campo in CAMPOS:
+        valor = input(f"{campo.capitalize()}: ").strip()
+        if valor == "":
+            print("Campo vazio. Cadastro cancelado.")
             return
-        for p in produtores:
-            print(f"ID: {p['id']} | Nome: {p['nome']} | CPF: {p['cpf']} | Cidade: {p['cidade']}")
-    except mysql.connector.Error as erro:
-        print("Erro no banco de dados:", erro)
-
+        produtor[campo] = valor
+    produtores.append(produtor)
+    salvar(produtores)
+    print("Produtor cadastrado!")
+    
+def listar_produtores():
+    produtores = carregar()
+    if len(produtores) == 0:
+        print("Nenhum produtor cadastrado.")
+        return
+    for i, p in enumerate(produtores, start=1):
+        print(f"{i} - {p['nome']} | CPF: {p['cpf']} | Cidade: {p['cidade']}")
 
 def editar_produtor():
-    print("\n[PRODUTORES] Edição")
+    produtores = carregar()
+    if len(produtores) == 0:
+        print("Nenhum produtor para editar.")
+        return
+    listar_produtores()
     try:
-        id_produtor = int(input("ID do produtor a editar: "))
-
-        con = conectar()
-        cursor = con.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM produtores WHERE id = %s", (id_produtor,))
-        produtor = cursor.fetchone()
-
-        if produtor is None:
-            print("Produtor não encontrado.")
-            con.close()
-            return
-
-        print("Deixe em branco para manter o valor atual.")
-        for campo in CAMPOS:
-            novo = input(f"{campo.capitalize()} ({produtor[campo]}): ").strip()
-            if novo != "":
-                produtor[campo] = novo
-
-        cursor.execute(
-            "UPDATE produtores SET nome = %s, cpf = %s, cidade = %s WHERE id = %s",
-            (produtor["nome"], produtor["cpf"], produtor["cidade"], id_produtor)
-        )
-        con.commit()
-        con.close()
-
-        salvar_txt(buscar_todos())
-        print("Produtor atualizado com sucesso!")
+        num = int(input("Número do produtor a editar: "))
+        produtor = produtores[num - 1]
+        if num < 1:
+            raise IndexError
     except ValueError:
-        print("ID inválido. Digite apenas números.")
-    except mysql.connector.Error as erro:
-        print("Erro no banco de dados:", erro)
+        print("Digite apenas números.")
+        return
+    except IndexError:
+        print("Produtor não encontrado.")
+        return
+
+    for campo in CAMPOS:
+        novo = input(f"{campo.capitalize()} ({produtor[campo]}): ").strip()
+        if novo != "":  # Enter mantém o valor atual
+            produtor[campo] = novo
+    salvar(produtores)
+    print("Produtor atualizado!")
 
 def excluir_produtor():
-    print("\n[PRODUTORES] Exclusão")
+    produtores = carregar()
+    if len(produtores) == 0:
+        print("Nenhum produtor para excluir.")
+        return
+    listar_produtores()
     try:
-        id_produtor = int(input("ID do produtor a excluir: "))
-
-        con = conectar()
-        cursor = con.cursor()
-        cursor.execute("DELETE FROM produtores WHERE id = %s", (id_produtor,))
-        con.commit()
-
-        if cursor.rowcount == 0:
-            print("Produtor não encontrado.")
-        else:
-            print("Produtor excluído com sucesso!")
-        con.close()
-
-        salvar_txt(buscar_todos())
+        num = int(input("Número do produtor a excluir: "))
+        if num < 1:
+            raise IndexError
+        removido = produtores.pop(num - 1)
     except ValueError:
-        print("ID inválido. Digite apenas números.")
-    except mysql.connector.Error as erro:
-        print("Erro no banco de dados:", erro)
-
-
+        print("Digite apenas números.")
+        return
+    except IndexError:
+        print("Produtor não encontrado.")
+        return
+    salvar(produtores)
+    print(f"{removido['nome']} foi excluído!")
 
 def menu_produtores():
     while True:
@@ -171,5 +115,4 @@ def menu_produtores():
             case _:
                 print("Opção inválida.")
 
-criar_tabela()
 menu_produtores()
