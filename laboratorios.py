@@ -48,46 +48,63 @@ def listar_laboratorios(laboratorios):
 
 def editar_laboratorio(laboratorios):
     laboratorios = carregar_dados()
+    # Se a lista estiver vazia, avisa o usuário e sai da função
     if len(laboratorios) == 0:
         print("Nenhum laboratório para editar.")
         return
+    # Mostra os laboratórios cadastrados, numerados, para o usuário escolher
     listar_laboratorios()
     try:
+        # se o usuário digitar letras, o int() gera um ValueError
         num = int(input("Número do laboratório a editar: "))
-        laboratorios = laboratorios[num - 1]
+        laboratorios = laboratorios[num - 1] # num - 1 porque a lista começa com 0
+        # Números menores que 1 não são válidos.
         if num < 1:
             raise IndexError
     except ValueError:
+        # Cai aqui quando o usuário não digitou um número
         print("Digite apenas números.")
         return
     except IndexError:
+        # Cai aqui quando o número não corresponde a nenhum laboratório
         print("Laboratório não encontrado.")
         return
-
+    # Percorre cada campo do laboratório (os nomes dos campos estão na lista CAMPOS)
     for campo in CAMPOS:
+        # capitalize() deixa a primeira letra maiúscula; strip() tira os espaços das pontas
         novo = input(f"{campo.capitalize()} ({laboratorios[campo]}): ").strip()
         if novo != "":  # Enter mantém o valor atual
+            # Só troca o valor se o usuário digitou alguma coisa
             laboratorios[campo] = novo
+    # Salva no arquivo o conteúdo da variável "laboratorios"
     salvar_dados(laboratorios)
     print("Laboratorio atualizado!")
 
 def excluir_laboratorio(laboratorios):
         laboratorios = carregar_dados()
+        # Se a lista estiver vazia, avisa o usuário e sai da função
         if len(laboratorios) == 0:
             print("Nenhum laboratório para excluir.")
             return
+        # Mostra os laboratórios cadastrados, numerados, para o usuário escolher
         listar_laboratorios()
         try:
+            # se o usuário digitar letras, o int() gera um ValueError
             num = int(input("Número do laboratório a excluir: "))
+            # Números menores que 1 não são válidos.
             if num < 1:
                 raise IndexError
-            removido = laboratorios.pop(num - 1)
+            # Tira o laboratório da lista e guarda ele na variável "removido"
+            removido = laboratorios.pop(num - 1) # num - 1 porque a lista começa com 0
         except ValueError:
+            # Cai aqui quando o usuário não digitou um número
             print("Digite apenas números.")
             return
         except IndexError:
+            # Cai aqui quando o número não corresponde a nenhum laboratório
             print("Produtor não encontrado.")
             return
+        # Salva no arquivo a lista atualizada, já sem o laboratório removido
         salvar_dados(laboratorios)
         print(f"{removido['razão_social']} foi excluído!")
 
