@@ -1,5 +1,5 @@
 from produtores import menu_produtores
-from laboratorios import menu_laboratorios
+from laboratorios import carregar_dados, menu_laboratorios
 from editais import menu_editais
 from comparacao import menu_comparacao
 
@@ -21,7 +21,8 @@ def menu_principal():
         if opcao == "1":
             menu_produtores()
         elif opcao == "2":
-            menu_laboratorios()
+            dados = carregar_dados()
+            menu_laboratorios(dados)
         elif opcao == "3":
             menu_editais()
         elif opcao == "4":
