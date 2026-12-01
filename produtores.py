@@ -114,5 +114,3 @@ def menu_produtores():
                 break
             case _:
                 print("Opção inválida.")
-
-menu_produtores()
