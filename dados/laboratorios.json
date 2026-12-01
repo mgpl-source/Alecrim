@@ -1,1 +1,19 @@
-[]
+{
+     "ultimo_codigo": 2,
+     "laboratorios": {
+          "LAB001": {
+               "razao_social": "Cuscuz Industrias LTDA",
+               "cnpj": "12.345.678/0001-90",
+               "responsavel": "José Cleiton da Silva",
+               "cpf": "123.456.789-00",
+               "telefone": "81987888989"
+          },
+          "LAB002": {
+               "razao_social": "Deline Agrolab",
+               "cnpj": "01.023.043/0001-23",
+               "responsavel": "João Carvalho de Jesus",
+               "cpf": "092.098.293-32",
+               "telefone": "81982200943"
+          }
+     }
+}
