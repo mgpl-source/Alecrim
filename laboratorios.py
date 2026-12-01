@@ -3,7 +3,7 @@ import json
 def carregar_dados():
     try:
 
-        with open("laboratorios.json", "r", encoding="utf-8") as arquivo:
+        with open("dados/laboratorios.json", "r", encoding="utf-8") as arquivo:
             dados = json.load(arquivo)
 
     except FileNotFoundError:
@@ -17,8 +17,8 @@ def carregar_dados():
 
 def salvar_dados(dados):
 
-    with open("laboratorios.json", "w", encoding="UTF-8") as arquivo:
-        json.dump(dados, arquivo, indent=4, ensure_ascii=False)
+    with open("dados/laboratorios.json", "w", encoding="UTF-8") as arquivo:
+        json.dump(dados, arquivo, indent=5, ensure_ascii=False)
 
 def gerar_codigo(dados):
 
@@ -31,13 +31,13 @@ def gerar_codigo(dados):
     return codigo
     
 def cadastrar_laboratorio(dados):
-
+    
     print( "\n Cadastro de Laboratórios \n")
 
     rzsocial = input("Digite a Razão Social: ")
-    cnpj = int(input("Digite o CNPJ do laboratório: "))
+    cnpj = input("Digite o CNPJ do laboratório (XX.XXX.XXX/YYYY-DD): ")
     responsavel = input("Digite o Nome do Resposável pelo CNPJ: ")
-    cpf_responsavel = input("Digite o CPF do responsável do CPNJ: ")
+    cpf_responsavel = input("Digite o CPF do responsável do CPNJ (000.000.000-00): ")
     telefone = input("Digite um Telefone de Contato: ")
 
     codigo = gerar_codigo(dados)
@@ -52,12 +52,13 @@ def cadastrar_laboratorio(dados):
 
     salvar_dados(dados)
 
-    print("-" * 30)
-    print("LABORATÓRIOS CASDASTRADO!")
-    print(f"Código: {codigo}")
+    print("=" * 30)
+    print("\nLABORATÓRIO CASDASTRADO!")
+    print(f"Código: {codigo}\n")
+    print("=" * 30)
 
 def listar_laboratorios(dados):
-    print("\nLista de Laboratórios ")
+    print("\n --- Lista de Laboratórios ---")
 
     if len(dados["laboratorios"]) == 0:
         print("Nenhum Laboratório Cadastrado!")
@@ -65,56 +66,84 @@ def listar_laboratorios(dados):
     else:
         for chave, valor in dados["laboratorios"].items():
 
-            print(f"Código: {chave}")
-            print(f"Razão Social: {valor['nome']}")
+            print(f"\nCódigo: {chave}")
+            print(f"Razão Social: {valor['razao_social']}")
             print(f"CNPJ: {valor['cnpj']}")
             print(f"Responsável: {valor['responsavel']}")
             print(f"Telefone para contato: {valor['telefone']}")
-            print("-" * 10)
 
 def editar_laboratorio(dados):
-    print("\n Editar laboratório ")
 
-    # Lê a lista de laboratórios salva no arquivo
-    with open("dados/laboratorios.json", "r", encoding="utf-8") as arquivo:
-        laboratorios = json.load(arquivo)
+    print("\n--- Editar laboratório ---")
 
-    nome = input("Nome do laboratório a editar: ").strip()
+    codigo = input("\nCódigo do laboratório a editar: ").strip().upper()
 
-    # Procura o laboratório pelo nome
-    for laboratorio in laboratorios:
-        if laboratorio["nome"].lower() == nome.lower():
-            print("Deixe em branco para manter o valor atual.")
+    if codigo in dados["laboratorios"]:
 
-            # Pede um novo valor para cada dado do laboratório (nome, cidade...)
-            for dado in laboratorio:
-                novo_valor = input(f"{dado} ({laboratorio[dado]}): ").strip()
-                if novo_valor != "":
-                    laboratorio[dado] = novo_valor
+        laboratorio = dados["laboratorios"][codigo]
 
-            salvar_dados(dados)
+        print("\n============ATENÇÃO=============\nDeixe em branco para manter o valor atual.")
 
-            print("Laboratório editado com sucesso!")
-            return
+        print(f"\nRazão Social: {laboratorio['razao_social']}")
+        print(f"CNPJ: {laboratorio['cnpj']}")
+        print(f"Responsável: {laboratorio['responsavel']}")
+        print(f"CPF: {laboratorio['cpf']}")
+        print(f"Telefone: {laboratorio['telefone']}\n")
 
-    print("Laboratório não encontrado.")
+        print("-" * 15)
+
+        novo_valor = input("\nNova Razão Social: ").strip()
+
+        if novo_valor != "":
+            laboratorio["razao_social"] = novo_valor
+
+        novo_valor = input("Novo CNPJ: ").strip()
+        if novo_valor != "":
+            laboratorio["cnpj"] = novo_valor
+
+        novo_valor = input("Novo Responsável: ").strip()
+        if novo_valor != "":
+            laboratorio["responsavel"] = novo_valor
+
+        novo_valor = input("Novo CPF: ").strip()
+        if novo_valor != "":
+            laboratorio["cpf"] = novo_valor
+
+        novo_valor = input("Novo Telefone: ").strip()
+        if novo_valor != "":
+            laboratorio["telefone"] = novo_valor
+
+        salvar_dados(dados)
+
+        print("Laboratório editado com sucesso!")
+
+    else:
+        print("Laboratório não encontrado.")
 
 def excluir_laboratorio(dados):
     print("\nExcluir Laboratório ")
 
-    nome = input("Nome do laboratório a excluir: ").strip()
+    codigo = input("Código do laboratório a excluir: ").strip().upper()
 
-    # Procura o laboratório pelo nome e remove da lista
-    for laboratorio in laboratorio:
-        if laboratorio["nome"].lower() == nome.lower():
-            laboratorio.remove(laboratorio)
+    # Procura o laboratório pelo código e remove da lista
+    if codigo in dados["laboratorios"]:
+
+        print(f"Razão Social: {dados['laboratorios'][codigo]['razao_social']}")
+
+        confirmacao = input("Deseja excluir? (S/N): ").strip().upper()
+
+        if confirmacao == "S":
+            del dados["laboratorios"][codigo]
 
             salvar_dados(dados)
 
             print("Laboratório excluído com sucesso!")
-            return
 
-    print("Laboratório não encontrado.")
+        else:
+            print("Exclusão Cancelada!")
+
+    else:
+        print("Laboratório não encontrado.")
 
 
 def menu_laboratorios(dados):
